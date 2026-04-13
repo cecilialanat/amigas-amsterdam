@@ -1,0 +1,794 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --orange:#e07b2a;--orange-dark:#b85e18;--orange-light:#fff4eb;--orange-mid:#f0a060;
+    --cream:#fdf6ee;--sand:#f9f0e4;
+    --ink:#1e1206;--muted:#9a7550;--border:rgba(180,120,60,0.18);
+    --white:#fff;--radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body,#app{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--ink);}
+  #app{padding-bottom:52px;}
+  .tabs{display:flex;background:var(--ink);align-items:stretch;border-bottom:2px solid var(--orange-mid);}
+  .tab-main{flex:1;border:none;background:transparent;color:rgba(255,255,255,0.35);font-family:'Playfair Display',serif;font-size:15px;font-style:italic;padding:17px 0 13px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.25s;}
+  .tab-main.active{color:var(--orange-mid);border-bottom:2px solid var(--white);}
+  .tab-jurema{flex:1;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.25s;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 0 6px;}
+  .tab-jurema.active{border-bottom:2px solid var(--white);}
+  .tab-jurema .jface{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid rgba(240,160,96,0.3);flex-shrink:0;transition:border-color 0.25s;}
+  .tab-jurema.active .jface{border-color:var(--orange-mid);}
+  .jlabel{display:flex;flex-direction:column;align-items:flex-start;gap:1px;}
+  .jname{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:rgba(255,255,255,0.42);transition:color 0.25s;line-height:1;}
+  .tab-jurema.active .jname{color:var(--orange-mid);}
+  .jstatus{display:flex;align-items:center;gap:4px;}
+  .jdot{width:5px;height:5px;border-radius:50%;background:#6ee68a;flex-shrink:0;}
+  .jonline{font-size:9px;color:rgba(255,255,255,0.3);}
+  .panel{display:none;}.panel.active{display:block;}
+
+  /* HERO COM IMAGEM */
+  .hero{position:relative;overflow:hidden;}
+  .hero-img{width:100%;height:220px;object-fit:cover;object-position:center top;display:block;}
+  .hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom, rgba(10,5,0,0.05) 0%, rgba(10,5,0,0.35) 45%, rgba(10,5,0,0.78) 80%, rgba(10,5,0,0.88) 100%);}
+  .hero-content{position:absolute;bottom:0;left:0;right:0;padding:20px 22px 18px;}
+  .hero-title{font-family:'Playfair Display',serif;font-size:34px;line-height:1.0;font-weight:700;color:#fff;margin-bottom:4px;text-shadow:0 2px 12px rgba(0,0,0,0.5);}
+  .hero-title em{font-style:italic;color:#ffd080;}
+  .hero-tagline{font-size:14px;color:rgba(255,255,255,0.88);font-style:italic;font-family:'Playfair Display',serif;text-shadow:0 1px 8px rgba(0,0,0,0.4);letter-spacing:0.01em;margin-top:2px;}
+
+  /* O QUE VESTIR */
+  .vestir-strip{background:var(--ink);padding:9px 16px;display:flex;align-items:center;gap:12px;}
+  .vestir-left{flex-shrink:0;}
+  .vestir-label{font-size:8px;letter-spacing:0.1em;text-transform:uppercase;color:rgba(255,255,255,0.4);margin-bottom:2px;}
+  .vestir-temp{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;line-height:1;}
+  .vestir-temp sup{font-size:10px;color:var(--orange-mid);}
+  .vestir-temp-note{font-size:8px;color:rgba(255,255,255,0.35);margin-top:1px;}
+  .vestir-tips{display:flex;gap:5px;flex-wrap:wrap;flex:1;}
+  .vtip{background:rgba(255,255,255,0.1);border-radius:10px;padding:3px 8px;font-size:9px;color:rgba(255,255,255,0.75);}
+  .vestir-days{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin-left:auto;}
+  .vd{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;padding:3px 8px;gap:1px;border-left:1px solid rgba(255,255,255,0.08);}
+  .vd-date{font-size:7px;color:rgba(255,255,255,0.3);letter-spacing:0.05em;}
+  .vd-icon{font-size:13px;}
+  .vd-temp{font-size:10px;font-weight:600;color:#fff;}
+
+  .content{padding:13px 14px 0;}
+  .panel-bg{position:relative;}
+  .content{position:relative;z-index:1;}
+  .sec-label{font-size:9px;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* AGENDA */
+  .agenda-section{margin-bottom:18px;}
+  .agenda-day-tabs{display:flex;gap:6px;margin-bottom:11px;overflow-x:auto;scrollbar-width:none;}
+  .adt{flex:0 0 auto;border:1.5px solid var(--border);background:var(--white);border-radius:30px;padding:5px 13px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:all 0.2s;text-align:center;}
+  .adt.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+  .adt.kings{border-color:#e07b2a;color:#e07b2a;}
+  .adt.kings.active{background:#e07b2a;color:#fff;}
+  .adt .adt-date{font-size:13px;font-weight:600;display:block;line-height:1.2;}
+  .adt .adt-label{font-size:8px;opacity:0.7;display:block;}
+  .agenda-panel{display:none;}.agenda-panel.active{display:block;}
+  .agenda-card{background:var(--white);border-radius:var(--radius);border:1.5px solid var(--border);overflow:hidden;}
+  .agenda-card.kings-day{background:linear-gradient(135deg,#fff4eb,#fff);border-color:#f0b07a;}
+  .agenda-header{display:flex;align-items:center;gap:10px;padding:13px 15px 8px;}
+  .agenda-date-badge{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--orange);line-height:1;}
+  .kings-day .agenda-date-badge{color:var(--orange-dark);}
+  .agenda-weekday{font-size:10px;color:var(--muted);font-weight:500;}
+  .kings-badge{background:#e07b2a;color:#fff;font-size:8px;font-weight:700;letter-spacing:0.1em;padding:3px 9px;border-radius:20px;margin-left:auto;}
+  .timeline{padding:0 15px 13px;}
+  .tl-item{display:flex;gap:11px;position:relative;}
+  .tl-item:not(:last-child)::before{content:'';position:absolute;left:29px;top:27px;bottom:0;width:1px;background:var(--border);}
+  .tl-time{width:42px;flex-shrink:0;font-size:10px;font-weight:600;color:var(--muted);padding-top:7px;text-align:right;}
+  .tl-dot-wrap{flex-shrink:0;width:16px;display:flex;flex-direction:column;align-items:center;padding-top:9px;}
+  .tl-dot{width:8px;height:8px;border-radius:50%;background:#f5d0a8;border:1.5px solid var(--orange);flex-shrink:0;}
+  .kings-day .tl-dot{background:#ffd09e;border-color:#e07b2a;}
+  .tl-body{flex:1;padding:5px 0 9px;}
+  .tl-title{font-size:13px;font-weight:500;color:var(--ink);line-height:1.35;}
+  .tl-sub{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.4;}
+  .tl-tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;}
+  .tl-tag{font-size:9px;padding:2px 7px;border-radius:5px;font-weight:600;}
+
+  /* CARDS ATRAÇÕES */
+  .atracoes-section{margin-bottom:18px;}
+  .atracoes-filter{display:flex;gap:5px;margin-bottom:9px;overflow-x:auto;scrollbar-width:none;}
+  .af-chip{border:1.5px solid var(--border);background:var(--white);border-radius:20px;padding:4px 11px;font-size:9px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
+  .af-chip.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+  .atracoes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+  .at-card{background:var(--white);border:1.5px solid var(--border);border-radius:11px;overflow:hidden;cursor:pointer;transition:all 0.2s;}
+  .at-card:hover{border-color:var(--orange-mid);transform:translateY(-1px);}
+  .at-img{height:46px;display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;}
+  .at-badge{position:absolute;top:3px;left:3px;color:#fff;font-size:6px;font-weight:700;letter-spacing:0.05em;padding:1px 5px;border-radius:4px;}
+  .at-body{padding:6px 7px;}
+  .at-name{font-size:9px;font-weight:600;color:var(--ink);margin-bottom:1px;line-height:1.25;}
+  .at-row{display:flex;align-items:center;justify-content:space-between;margin-top:3px;}
+  .at-preco{font-size:8px;font-weight:600;color:var(--orange);}
+  .at-nota{font-size:8px;color:#e8a050;}
+
+  /* CHAT */
+  .chat-wrap{display:flex;flex-direction:column;}
+  .jheader{background:var(--orange-dark);padding:0;position:relative;overflow:hidden;}
+  .jheader-top{padding:16px 20px 0;position:relative;}
+  .jheader-top::before{content:'';position:absolute;right:-18px;top:-18px;width:130px;height:130px;border-radius:50%;border:22px solid rgba(255,255,255,0.08);}
+  .jheader-top::after{content:'🎉';position:absolute;right:20px;top:12px;font-size:22px;opacity:0.6;}
+  .jcard{display:flex;align-items:flex-end;gap:16px;}
+  .jface-wrap{flex-shrink:0;}
+  .jname-badge{background:rgba(0,0,0,0.25);color:#fff;font-family:'Playfair Display',serif;font-size:12px;font-style:italic;padding:3px 12px;border-radius:16px 16px 0 0;text-align:center;margin-bottom:-1px;}
+  .jinfo{padding-bottom:16px;}
+  .jinfo-label{font-size:8px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.55);font-weight:500;margin-bottom:3px;}
+  .jtitle{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;line-height:1.05;color:#fff;margin-bottom:3px;}
+  .jtitle em{color:rgba(255,255,255,0.8);font-style:italic;}
+  .jdesc{font-size:10px;color:rgba(255,255,255,0.55);line-height:1.5;}
+  .jonline-row{display:flex;align-items:center;gap:5px;margin-top:6px;}
+  .jonline-dot{width:6px;height:6px;border-radius:50%;background:#6ee68a;}
+  .jonline-txt{font-size:9px;color:rgba(255,255,255,0.5);}
+  .jurema-fun-strip{background:var(--orange);padding:10px 18px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;border-top:1px solid rgba(255,255,255,0.1);}
+  .jfun-pill{flex:0 0 auto;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.25);border-radius:20px;padding:5px 12px;font-size:10px;font-weight:500;color:#fff;cursor:pointer;white-space:nowrap;transition:all 0.15s;}
+  .jfun-pill:hover{background:rgba(255,255,255,0.3);}
+  .suggestions{display:flex;gap:6px;overflow-x:auto;padding:10px 18px 8px;background:var(--cream);border-bottom:1px solid var(--border);scrollbar-width:none;}
+  .sg-chip{border:1.5px solid var(--border);background:var(--white);border-radius:20px;padding:5px 11px;font-size:10px;font-weight:500;color:var(--orange-dark);cursor:pointer;white-space:nowrap;transition:all 0.15s;flex-shrink:0;}
+  .sg-chip:hover{background:var(--orange);color:#fff;border-color:var(--orange);}
+  .messages{padding:14px 18px;display:flex;flex-direction:column;gap:11px;min-height:220px;background:var(--cream);}
+  .msg{max-width:82%;}.msg.user{align-self:flex-end;}.msg.assistant{align-self:flex-start;}
+  .mwa{display:flex;align-items:flex-end;gap:7px;}
+  .mbubble{padding:10px 13px;border-radius:13px;font-size:13px;line-height:1.65;}
+  .msg.user .mbubble{background:var(--orange);color:#fff;border-radius:13px 13px 3px 13px;}
+  .msg.assistant .mbubble{background:var(--white);border:1.5px solid var(--border);border-radius:13px 13px 13px 3px;color:var(--ink);}
+  .mtime{font-size:9px;color:var(--muted);margin-top:3px;padding:0 3px;}
+  .msg.user .mtime{text-align:right;}
+  .typing-ind{display:flex;gap:5px;align-items:center;padding:10px 13px;background:var(--white);border:1.5px solid var(--border);border-radius:13px;width:fit-content;}
+  .tdot{width:6px;height:6px;background:var(--orange-mid);border-radius:50%;animation:bounce 1.2s infinite;}
+  .tdot:nth-child(2){animation-delay:0.2s;}.tdot:nth-child(3){animation-delay:0.4s;}
+  @keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+  .cinput-area{padding:10px 18px 18px;background:var(--white);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;}
+  .cinput{flex:1;border:1.5px solid var(--border);border-radius:13px;padding:10px 13px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);resize:none;outline:none;min-height:42px;max-height:100px;transition:border-color 0.2s;background:var(--cream);}
+  .cinput:focus{border-color:var(--orange-mid);background:var(--white);}
+  .csend{width:40px;height:40px;background:var(--orange);border:none;border-radius:11px;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.15s,background 0.2s;}
+  .csend:hover{background:var(--orange-dark);transform:translateY(-1px);}
+  .csend:disabled{opacity:0.35;cursor:not-allowed;transform:none;}
+  .jurema-float{
+    position:fixed;bottom:20px;right:16px;z-index:300;
+    display:flex;align-items:center;gap:8px;
+    background:var(--orange-dark);
+    border:none;border-radius:50px;
+    padding:8px 14px 8px 8px;
+    cursor:pointer;
+    box-shadow:0 4px 16px rgba(30,18,6,0.35);
+    transition:transform 0.2s,box-shadow 0.2s;
+  }
+  .jurema-float:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(30,18,6,0.4);}
+  .jurema-float .jf-face{width:36px;height:36px;border-radius:50%;overflow:hidden;border:2px solid rgba(255,255,255,0.3);flex-shrink:0;}
+  .jurema-float .jf-label{display:flex;flex-direction:column;align-items:flex-start;gap:0px;}
+  .jurema-float .jf-name{font-family:'Playfair Display',serif;font-size:13px;font-style:italic;color:#fff;line-height:1.1;}
+  .jurema-float .jf-sub{font-size:9px;color:rgba(255,255,255,0.6);display:flex;align-items:center;gap:3px;}
+  .jurema-float .jf-dot{width:5px;height:5px;border-radius:50%;background:#6ee68a;}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-size:12px;font-weight:500;padding:10px 18px;border-radius:12px;transition:transform 0.3s;z-index:200;white-space:nowrap;max-width:85%;text-align:center;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+
+<div id="app">
+  <div class="tabs">
+    <button class="tab-main active" onclick="switchTab('home',this)">viagem</button>
+    <button class="tab-jurema" onclick="switchTab('chat',this)">
+      <div class="jface">
+        <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" fill="#3d2020"/>
+          <ellipse cx="20" cy="46" rx="16" ry="12" fill="#c97a5a"/>
+          <ellipse cx="20" cy="26" rx="11" ry="13" fill="#f0b990"/>
+          <path d="M9 22 Q8 10 12 6 Q15 2 20 2 Q25 2 28 6 Q32 10 31 22 Q27 17 20 16 Q13 17 9 22Z" fill="#5a2e14"/>
+          <path d="M6 24 Q4 18 8 13 Q8 20 9 22Z" fill="#4a2510"/>
+          <path d="M34 24 Q36 18 32 13 Q32 20 31 22Z" fill="#4a2510"/>
+          <ellipse cx="15.5" cy="27" rx="2.8" ry="3" fill="#fff"/>
+          <ellipse cx="24.5" cy="27" rx="2.8" ry="3" fill="#fff"/>
+          <ellipse cx="15.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/>
+          <ellipse cx="24.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/>
+          <ellipse cx="16.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/>
+          <ellipse cx="25.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/>
+          <ellipse cx="16.6" cy="26.6" rx="0.45" ry="0.45" fill="white"/>
+          <ellipse cx="25.6" cy="26.6" rx="0.45" ry="0.45" fill="white"/>
+          <path d="M13 24 Q15.5 23 18 24" stroke="#3d1f0f" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+          <path d="M22 24 Q24.5 23 27 24" stroke="#3d1f0f" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="20" cy="32" rx="2" ry="1.4" fill="#d4896a"/>
+          <path d="M16.5 36 Q20 39.5 23.5 36" fill="#e85d7a" opacity="0.9"/>
+          <path d="M16.5 36 Q20 38.5 23.5 36 Q22 37.5 20 38 Q18 37.5 16.5 36Z" fill="#c04060"/>
+          <ellipse cx="14" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/>
+          <ellipse cx="26" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="jlabel">
+        <span class="jname">Jurema</span>
+        <div class="jstatus"><div class="jdot"></div><span class="jonline">online</span></div>
+      </div>
+    </button>
+  </div>
+
+  <div class="panel active panel-bg" id="panel-home">
+
+    <div class="hero">
+      <div class="hero-img" id="hero-bg-img" style="position:relative;overflow:hidden;">
+<svg width="100%" height="220" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+  <rect width="400" height="200" fill="#c45a1a"/>
+  <!-- sky gradient -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b84e12"/>
+      <stop offset="100%" stop-color="#e07b2a"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2d5a1b"/>
+      <stop offset="100%" stop-color="#1a3a0e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="200" fill="url(#sky)"/>
+  <!-- ground -->
+  <rect y="160" width="400" height="40" fill="url(#ground)"/>
+  <!-- rows of tulips using repeating pattern -->
+  <!-- row 1 - red tulips, y~130 -->
+  <!-- Tulip macro: stem + petals -->
+  <!-- Left cluster -->
+  <g opacity="0.95">
+    <!-- tulip @ x=18 -->
+    <rect x="17" y="130" width="2.5" height="32" fill="#2d6b1a"/>
+    <ellipse cx="18" cy="120" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="12" cy="124" rx="5" ry="8" fill="#c01515" transform="rotate(-18,12,124)"/>
+    <ellipse cx="24" cy="124" rx="5" ry="8" fill="#c01515" transform="rotate(18,24,124)"/>
+    <!-- tulip @ x=38 -->
+    <rect x="37" y="128" width="2.5" height="34" fill="#2d6b1a"/>
+    <ellipse cx="38" cy="118" rx="8" ry="12" fill="#ff6020"/>
+    <ellipse cx="32" cy="122" rx="5" ry="8" fill="#e04e10" transform="rotate(-18,32,122)"/>
+    <ellipse cx="44" cy="122" rx="5" ry="8" fill="#e04e10" transform="rotate(18,44,122)"/>
+    <!-- tulip @ x=58 -->
+    <rect x="57" y="132" width="2.5" height="30" fill="#2d6b1a"/>
+    <ellipse cx="58" cy="122" rx="8" ry="12" fill="#e8c020"/>
+    <ellipse cx="52" cy="126" rx="5" ry="8" fill="#c8a010" transform="rotate(-18,52,126)"/>
+    <ellipse cx="64" cy="126" rx="5" ry="8" fill="#c8a010" transform="rotate(18,64,126)"/>
+    <!-- tulip @ x=78 -->
+    <rect x="77" y="129" width="2.5" height="33" fill="#2d6b1a"/>
+    <ellipse cx="78" cy="119" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="72" cy="123" rx="5" ry="8" fill="#c01515" transform="rotate(-18,72,123)"/>
+    <ellipse cx="84" cy="123" rx="5" ry="8" fill="#c01515" transform="rotate(18,84,123)"/>
+    <!-- tulip @ x=98 -->
+    <rect x="97" y="131" width="2.5" height="31" fill="#2d6b1a"/>
+    <ellipse cx="98" cy="121" rx="8" ry="12" fill="#cc20cc"/>
+    <ellipse cx="92" cy="125" rx="5" ry="8" fill="#aa10aa" transform="rotate(-18,92,125)"/>
+    <ellipse cx="104" cy="125" rx="5" ry="8" fill="#aa10aa" transform="rotate(18,104,125)"/>
+    <!-- tulip @ x=118 -->
+    <rect x="117" y="130" width="2.5" height="32" fill="#2d6b1a"/>
+    <ellipse cx="118" cy="120" rx="8" ry="12" fill="#ff6020"/>
+    <ellipse cx="112" cy="124" rx="5" ry="8" fill="#e04e10" transform="rotate(-18,112,124)"/>
+    <ellipse cx="124" cy="124" rx="5" ry="8" fill="#e04e10" transform="rotate(18,124,124)"/>
+    <!-- tulip @ x=138 -->
+    <rect x="137" y="128" width="2.5" height="34" fill="#2d6b1a"/>
+    <ellipse cx="138" cy="118" rx="8" ry="12" fill="#e8c020"/>
+    <ellipse cx="132" cy="122" rx="5" ry="8" fill="#c8a010" transform="rotate(-18,132,122)"/>
+    <ellipse cx="144" cy="122" rx="5" ry="8" fill="#c8a010" transform="rotate(18,144,122)"/>
+    <!-- tulip @ x=158 -->
+    <rect x="157" y="133" width="2.5" height="29" fill="#2d6b1a"/>
+    <ellipse cx="158" cy="123" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="152" cy="127" rx="5" ry="8" fill="#c01515" transform="rotate(-18,152,127)"/>
+    <ellipse cx="164" cy="127" rx="5" ry="8" fill="#c01515" transform="rotate(18,164,127)"/>
+    <!-- tulip @ x=178 -->
+    <rect x="177" y="130" width="2.5" height="32" fill="#2d6b1a"/>
+    <ellipse cx="178" cy="120" rx="8" ry="12" fill="#cc20cc"/>
+    <ellipse cx="172" cy="124" rx="5" ry="8" fill="#aa10aa" transform="rotate(-18,172,124)"/>
+    <ellipse cx="184" cy="124" rx="5" ry="8" fill="#aa10aa" transform="rotate(18,184,124)"/>
+    <!-- tulip @ x=198 -->
+    <rect x="197" y="129" width="2.5" height="33" fill="#2d6b1a"/>
+    <ellipse cx="198" cy="119" rx="8" ry="12" fill="#ff6020"/>
+    <ellipse cx="192" cy="123" rx="5" ry="8" fill="#e04e10" transform="rotate(-18,192,123)"/>
+    <ellipse cx="204" cy="123" rx="5" ry="8" fill="#e04e10" transform="rotate(18,204,123)"/>
+    <!-- tulip @ x=218 -->
+    <rect x="217" y="131" width="2.5" height="31" fill="#2d6b1a"/>
+    <ellipse cx="218" cy="121" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="212" cy="125" rx="5" ry="8" fill="#c01515" transform="rotate(-18,212,125)"/>
+    <ellipse cx="224" cy="125" rx="5" ry="8" fill="#c01515" transform="rotate(18,224,125)"/>
+    <!-- tulip @ x=238 -->
+    <rect x="237" y="128" width="2.5" height="34" fill="#2d6b1a"/>
+    <ellipse cx="238" cy="118" rx="8" ry="12" fill="#e8c020"/>
+    <ellipse cx="232" cy="122" rx="5" ry="8" fill="#c8a010" transform="rotate(-18,232,122)"/>
+    <ellipse cx="244" cy="122" rx="5" ry="8" fill="#c8a010" transform="rotate(18,244,122)"/>
+    <!-- tulip @ x=258 -->
+    <rect x="257" y="130" width="2.5" height="32" fill="#2d6b1a"/>
+    <ellipse cx="258" cy="120" rx="8" ry="12" fill="#cc20cc"/>
+    <ellipse cx="252" cy="124" rx="5" ry="8" fill="#aa10aa" transform="rotate(-18,252,124)"/>
+    <ellipse cx="264" cy="124" rx="5" ry="8" fill="#aa10aa" transform="rotate(18,264,124)"/>
+    <!-- tulip @ x=278 -->
+    <rect x="277" y="129" width="2.5" height="33" fill="#2d6b1a"/>
+    <ellipse cx="278" cy="119" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="272" cy="123" rx="5" ry="8" fill="#c01515" transform="rotate(-18,272,123)"/>
+    <ellipse cx="284" cy="123" rx="5" ry="8" fill="#c01515" transform="rotate(18,284,123)"/>
+    <!-- tulip @ x=298 -->
+    <rect x="297" y="132" width="2.5" height="30" fill="#2d6b1a"/>
+    <ellipse cx="298" cy="122" rx="8" ry="12" fill="#ff6020"/>
+    <ellipse cx="292" cy="126" rx="5" ry="8" fill="#e04e10" transform="rotate(-18,292,126)"/>
+    <ellipse cx="304" cy="126" rx="5" ry="8" fill="#e04e10" transform="rotate(18,304,126)"/>
+    <!-- tulip @ x=318 -->
+    <rect x="317" y="130" width="2.5" height="32" fill="#2d6b1a"/>
+    <ellipse cx="318" cy="120" rx="8" ry="12" fill="#e8c020"/>
+    <ellipse cx="312" cy="124" rx="5" ry="8" fill="#c8a010" transform="rotate(-18,312,124)"/>
+    <ellipse cx="324" cy="124" rx="5" ry="8" fill="#c8a010" transform="rotate(18,324,124)"/>
+    <!-- tulip @ x=338 -->
+    <rect x="337" y="128" width="2.5" height="34" fill="#2d6b1a"/>
+    <ellipse cx="338" cy="118" rx="8" ry="12" fill="#e02020"/>
+    <ellipse cx="332" cy="122" rx="5" ry="8" fill="#c01515" transform="rotate(-18,332,122)"/>
+    <ellipse cx="344" cy="122" rx="5" ry="8" fill="#c01515" transform="rotate(18,344,122)"/>
+    <!-- tulip @ x=358 -->
+    <rect x="357" y="131" width="2.5" height="31" fill="#2d6b1a"/>
+    <ellipse cx="358" cy="121" rx="8" ry="12" fill="#cc20cc"/>
+    <ellipse cx="352" cy="125" rx="5" ry="8" fill="#aa10aa" transform="rotate(-18,352,125)"/>
+    <ellipse cx="364" cy="125" rx="5" ry="8" fill="#aa10aa" transform="rotate(18,364,125)"/>
+    <!-- tulip @ x=378 -->
+    <rect x="377" y="129" width="2.5" height="33" fill="#2d6b1a"/>
+    <ellipse cx="378" cy="119" rx="8" ry="12" fill="#ff6020"/>
+    <ellipse cx="372" cy="123" rx="5" ry="8" fill="#e04e10" transform="rotate(-18,372,123)"/>
+    <ellipse cx="384" cy="123" rx="5" ry="8" fill="#e04e10" transform="rotate(18,384,123)"/>
+  </g>
+  <!-- row 2 - closer/taller tulips, y~105 -->
+  <g opacity="0.9">
+    <rect x="7" y="108" width="3" height="50" fill="#2d6b1a"/>
+    <ellipse cx="8" cy="95" rx="10" ry="14" fill="#e02020"/>
+    <ellipse cx="0" cy="101" rx="7" ry="10" fill="#c01515" transform="rotate(-20,0,101)"/>
+    <ellipse cx="16" cy="101" rx="7" ry="10" fill="#c01515" transform="rotate(20,16,101)"/>
+
+    <rect x="37" y="105" width="3" height="53" fill="#2d6b1a"/>
+    <ellipse cx="38" cy="92" rx="10" ry="14" fill="#e8c020"/>
+    <ellipse cx="30" cy="98" rx="7" ry="10" fill="#c8a010" transform="rotate(-20,30,98)"/>
+    <ellipse cx="46" cy="98" rx="7" ry="10" fill="#c8a010" transform="rotate(20,46,98)"/>
+
+    <rect x="67" y="107" width="3" height="51" fill="#2d6b1a"/>
+    <ellipse cx="68" cy="94" rx="10" ry="14" fill="#cc20cc"/>
+    <ellipse cx="60" cy="100" rx="7" ry="10" fill="#aa10aa" transform="rotate(-20,60,100)"/>
+    <ellipse cx="76" cy="100" rx="7" ry="10" fill="#aa10aa" transform="rotate(20,76,100)"/>
+
+    <rect x="97" y="106" width="3" height="52" fill="#2d6b1a"/>
+    <ellipse cx="98" cy="93" rx="10" ry="14" fill="#ff6020"/>
+    <ellipse cx="90" cy="99" rx="7" ry="10" fill="#e04e10" transform="rotate(-20,90,99)"/>
+    <ellipse cx="106" cy="99" rx="7" ry="10" fill="#e04e10" transform="rotate(20,106,99)"/>
+
+    <rect x="127" y="108" width="3" height="50" fill="#2d6b1a"/>
+    <ellipse cx="128" cy="95" rx="10" ry="14" fill="#e02020"/>
+    <ellipse cx="120" cy="101" rx="7" ry="10" fill="#c01515" transform="rotate(-20,120,101)"/>
+    <ellipse cx="136" cy="101" rx="7" ry="10" fill="#c01515" transform="rotate(20,136,101)"/>
+
+    <rect x="157" y="104" width="3" height="54" fill="#2d6b1a"/>
+    <ellipse cx="158" cy="91" rx="10" ry="14" fill="#e8c020"/>
+    <ellipse cx="150" cy="97" rx="7" ry="10" fill="#c8a010" transform="rotate(-20,150,97)"/>
+    <ellipse cx="166" cy="97" rx="7" ry="10" fill="#c8a010" transform="rotate(20,166,97)"/>
+
+    <rect x="187" y="107" width="3" height="51" fill="#2d6b1a"/>
+    <ellipse cx="188" cy="94" rx="10" ry="14" fill="#e02020"/>
+    <ellipse cx="180" cy="100" rx="7" ry="10" fill="#c01515" transform="rotate(-20,180,100)"/>
+    <ellipse cx="196" cy="100" rx="7" ry="10" fill="#c01515" transform="rotate(20,196,100)"/>
+
+    <rect x="217" y="106" width="3" height="52" fill="#2d6b1a"/>
+    <ellipse cx="218" cy="93" rx="10" ry="14" fill="#cc20cc"/>
+    <ellipse cx="210" cy="99" rx="7" ry="10" fill="#aa10aa" transform="rotate(-20,210,99)"/>
+    <ellipse cx="226" cy="99" rx="7" ry="10" fill="#aa10aa" transform="rotate(20,226,99)"/>
+
+    <rect x="247" y="108" width="3" height="50" fill="#2d6b1a"/>
+    <ellipse cx="248" cy="95" rx="10" ry="14" fill="#ff6020"/>
+    <ellipse cx="240" cy="101" rx="7" ry="10" fill="#e04e10" transform="rotate(-20,240,101)"/>
+    <ellipse cx="256" cy="101" rx="7" ry="10" fill="#e04e10" transform="rotate(20,256,101)"/>
+
+    <rect x="277" y="105" width="3" height="53" fill="#2d6b1a"/>
+    <ellipse cx="278" cy="92" rx="10" ry="14" fill="#e02020"/>
+    <ellipse cx="270" cy="98" rx="7" ry="10" fill="#c01515" transform="rotate(-20,270,98)"/>
+    <ellipse cx="286" cy="98" rx="7" ry="10" fill="#c01515" transform="rotate(20,286,98)"/>
+
+    <rect x="307" y="107" width="3" height="51" fill="#2d6b1a"/>
+    <ellipse cx="308" cy="94" rx="10" ry="14" fill="#e8c020"/>
+    <ellipse cx="300" cy="100" rx="7" ry="10" fill="#c8a010" transform="rotate(-20,300,100)"/>
+    <ellipse cx="316" cy="100" rx="7" ry="10" fill="#c8a010" transform="rotate(20,316,100)"/>
+
+    <rect x="337" y="106" width="3" height="52" fill="#2d6b1a"/>
+    <ellipse cx="338" cy="93" rx="10" ry="14" fill="#cc20cc"/>
+    <ellipse cx="330" cy="99" rx="7" ry="10" fill="#aa10aa" transform="rotate(-20,330,99)"/>
+    <ellipse cx="346" cy="99" rx="7" ry="10" fill="#aa10aa" transform="rotate(20,346,99)"/>
+
+    <rect x="367" y="108" width="3" height="50" fill="#2d6b1a"/>
+    <ellipse cx="368" cy="95" rx="10" ry="14" fill="#ff6020"/>
+    <ellipse cx="360" cy="101" rx="7" ry="10" fill="#e04e10" transform="rotate(-20,360,101)"/>
+    <ellipse cx="376" cy="101" rx="7" ry="10" fill="#e04e10" transform="rotate(20,376,101)"/>
+  </g>
+  <!-- foreground big tulips row 3 -->
+  <g opacity="1">
+    <rect x="2" y="88" width="4" height="70" fill="#3a7a22"/>
+    <ellipse cx="4" cy="72" rx="13" ry="18" fill="#e82020"/>
+    <ellipse cx="-6" cy="80" rx="9" ry="13" fill="#c81010" transform="rotate(-22,-6,80)"/>
+    <ellipse cx="14" cy="80" rx="9" ry="13" fill="#c81010" transform="rotate(22,14,80)"/>
+
+    <rect x="52" y="84" width="4" height="74" fill="#3a7a22"/>
+    <ellipse cx="54" cy="68" rx="13" ry="18" fill="#e8b820"/>
+    <ellipse cx="44" cy="76" rx="9" ry="13" fill="#c89810" transform="rotate(-22,44,76)"/>
+    <ellipse cx="64" cy="76" rx="9" ry="13" fill="#c89810" transform="rotate(22,64,76)"/>
+
+    <rect x="102" y="86" width="4" height="72" fill="#3a7a22"/>
+    <ellipse cx="104" cy="70" rx="13" ry="18" fill="#d020d0"/>
+    <ellipse cx="94" cy="78" rx="9" ry="13" fill="#b010b0" transform="rotate(-22,94,78)"/>
+    <ellipse cx="114" cy="78" rx="9" ry="13" fill="#b010b0" transform="rotate(22,114,78)"/>
+
+    <rect x="152" y="83" width="4" height="75" fill="#3a7a22"/>
+    <ellipse cx="154" cy="67" rx="13" ry="18" fill="#ff5010"/>
+    <ellipse cx="144" cy="75" rx="9" ry="13" fill="#dd3808" transform="rotate(-22,144,75)"/>
+    <ellipse cx="164" cy="75" rx="9" ry="13" fill="#dd3808" transform="rotate(22,164,75)"/>
+
+    <rect x="202" y="85" width="4" height="73" fill="#3a7a22"/>
+    <ellipse cx="204" cy="69" rx="13" ry="18" fill="#e82020"/>
+    <ellipse cx="194" cy="77" rx="9" ry="13" fill="#c81010" transform="rotate(-22,194,77)"/>
+    <ellipse cx="214" cy="77" rx="9" ry="13" fill="#c81010" transform="rotate(22,214,77)"/>
+
+    <rect x="252" y="87" width="4" height="71" fill="#3a7a22"/>
+    <ellipse cx="254" cy="71" rx="13" ry="18" fill="#e8b820"/>
+    <ellipse cx="244" cy="79" rx="9" ry="13" fill="#c89810" transform="rotate(-22,244,79)"/>
+    <ellipse cx="264" cy="79" rx="9" ry="13" fill="#c89810" transform="rotate(22,264,79)"/>
+
+    <rect x="302" y="84" width="4" height="74" fill="#3a7a22"/>
+    <ellipse cx="304" cy="68" rx="13" ry="18" fill="#ff5010"/>
+    <ellipse cx="294" cy="76" rx="9" ry="13" fill="#dd3808" transform="rotate(-22,294,76)"/>
+    <ellipse cx="314" cy="76" rx="9" ry="13" fill="#dd3808" transform="rotate(22,314,76)"/>
+
+    <rect x="352" y="86" width="4" height="72" fill="#3a7a22"/>
+    <ellipse cx="354" cy="70" rx="13" ry="18" fill="#d020d0"/>
+    <ellipse cx="344" cy="78" rx="9" ry="13" fill="#b010b0" transform="rotate(-22,344,78)"/>
+    <ellipse cx="364" cy="78" rx="9" ry="13" fill="#b010b0" transform="rotate(22,364,78)"/>
+
+    <rect x="392" y="85" width="4" height="73" fill="#3a7a22"/>
+    <ellipse cx="394" cy="69" rx="13" ry="18" fill="#e82020"/>
+    <ellipse cx="384" cy="77" rx="9" ry="13" fill="#c81010" transform="rotate(-22,384,77)"/>
+    <ellipse cx="404" cy="77" rx="9" ry="13" fill="#c81010" transform="rotate(22,404,77)"/>
+  </g>
+  <!-- windmill silhouette far right -->
+  <g opacity="0.35" fill="#1a2a10">
+    <rect x="358" y="30" width="6" height="90"/>
+    <polygon points="364,33 390,10 386,38"/>
+    <polygon points="364,33 388,60 362,50"/>
+    <polygon points="358,33 332,10 336,38"/>
+    <polygon points="358,33 334,60 360,50"/>
+  </g>
+  <!-- sun -->
+  <circle cx="320" cy="38" r="22" fill="#ffcc44" opacity="0.55"/>
+  <circle cx="320" cy="38" r="16" fill="#ffdd66" opacity="0.7"/>
+</svg>
+</div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-title">Amigas em <em>Amsterdam</em></div>
+        <div class="hero-tagline">Amsterdam nunca mais será a mesma.</div>
+      </div>
+    </div>
+
+    <div class="vestir-strip">
+      <div class="vestir-left">
+        <div class="vestir-label">🌡 temperatura média estimada</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:2px;"><div class="vestir-temp" style="font-size:16px;">11° – 23°C</div><span style="font-size:20px;">👗</span></div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.12);margin:0 10px;align-self:stretch;flex-shrink:0;"></div>
+      <div class="vestir-left">
+        <div class="vestir-label">🧥 o que vestir</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.75);margin-top:3px;font-weight:500;">Roupa confortável</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="agenda-section" style="margin-top:14px;">
+        <div class="sec-label">🗓 agenda da viagem</div>
+        <div class="agenda-day-tabs">
+          <div class="adt active" onclick="showDay('d25',this)"><span class="adt-date">25/4</span><span class="adt-label">Sáb</span></div>
+          <div class="adt" onclick="showDay('d26',this)"><span class="adt-date">26/4</span><span class="adt-label">Dom</span></div>
+          <div class="adt kings" onclick="showDay('d27',this)"><span class="adt-date">27/4</span><span class="adt-label">🟠 King's</span></div>
+          <div class="adt" onclick="showDay('d28',this)"><span class="adt-date">28/4</span><span class="adt-label">Ter</span></div>
+          <div class="adt" onclick="showDay('d29',this)"><span class="adt-date">29/4</span><span class="adt-label">Qua ✈</span></div>
+        </div>
+
+        <div class="agenda-panel active" id="ap-d25">
+          <div class="agenda-card">
+            <div class="agenda-header"><div><div class="agenda-date-badge">25/4</div><div class="agenda-weekday">Sábado · chegada em Amsterdam</div></div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-time">16h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Check-in no Chateau Lanat Bloisi 🏰</div><div class="tl-sub">Casa de Ciçoca — vista para o Museumplein, escadas íngremes e aquele charme holandês</div></div></div>
+              <div class="tl-item"><div class="tl-time">17h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Andar pelo bairro Jordaan 🌸</div><div class="tl-sub">Canais, flores e lojinhas charmosas — o bairro mais bonito de Amsterdã</div></div></div>
+              <div class="tl-item"><div class="tl-time">18h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Tomar um chopp 🍺</div><div class="tl-sub">Terraço na Prinsengracht — a primeira cerveja holandesa das amigas!</div></div></div>
+              <div class="tl-item"><div class="tl-time">20h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Jantar no Chateau Lanat Bloisi 🏰</div><div class="tl-sub">Noite em casa, vinho, histórias e risadas até tarde.</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-panel" id="ap-d26">
+          <div class="agenda-card">
+            <div class="agenda-header"><div><div class="agenda-date-badge">26/4</div><div class="agenda-weekday">Domingo · natureza e cultura</div></div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-time">10h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Keukenhof OU Vondelpark + Moco Museum 🌷</div><div class="tl-sub">Keukenhof: 7 milhões de tulipas a 30 min de Amsterdã. Ou arte contemporânea com Banksy no Moco!</div></div></div>
+              <div class="tl-item"><div class="tl-time">13h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Almoço 🍽</div><div class="tl-sub">Pancakes Amsterdam — as panquecas holandesas são incríveis!</div></div></div>
+              <div class="tl-item"><div class="tl-time">15h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Heineken Experience ou Passeio nos Canais 🍺⛵</div><div class="tl-sub">Tour pela fábrica histórica ou passeio de barco — vamos beber em qualquer um dos dois!</div></div></div>
+              <div class="tl-item"><div class="tl-time">19h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Sun Set no Terraço 🌅</div><div class="tl-sub">Ver o pôr do sol na piscininha, tomando todas — não esquecer que amanhã é King's Day!</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-panel" id="ap-d27">
+          <div class="agenda-card kings-day">
+            <div class="agenda-header"><div><div class="agenda-date-badge">27/4</div><div class="agenda-weekday">Segunda-feira · King's Day</div></div><div class="kings-badge">👑 KING'S DAY</div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-time">Todo dia</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">King's Day — a maior festa da Holanda! 🟠🍺</div><div class="tl-sub">Música ao vivo, mercados de pulgas nos canais, barcos decorados, cerveja nas ruas. Amsterdã vira uma festa gigante!</div><div class="tl-tags"><span class="tl-tag" style="background:#fff4eb;color:#c07020">🟠 Vista laranja</span><span class="tl-tag" style="background:#fef0f0;color:#b94a4a">🎉 Festa nacional</span></div></div></div>
+              <div class="tl-item"><div class="tl-time">Dica 🔥</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Vista-se de LARANJA obrigatoriamente! 👑</div><div class="tl-sub">O Jordaan e o Vondelpark são os pontos mais animados. Leve dinheiro em espécie para a cerveja!</div><div class="tl-tags"><span class="tl-tag" style="background:#fff4eb;color:#c07020">💡 Dica Jurema</span></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-panel" id="ap-d28">
+          <div class="agenda-card">
+            <div class="agenda-header"><div><div class="agenda-date-badge">28/4</div><div class="agenda-weekday">Terça-feira · cultura e noite</div></div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-time">9h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Curar a ressaca do King's Day ☕😅</div><div class="tl-sub">Café da manhã tranquilo, poffertjes e muita água.</div></div></div>
+              <div class="tl-item"><div class="tl-time">11h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Casa de Anne Frank 🏡</div><div class="tl-sub">Maravilhoso! Ufa, já temos ingresso!</div></div></div>
+              <div class="tl-item"><div class="tl-time">13h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Almoço 🍽</div><div class="tl-sub">Broodje (sanduíche holandês) no Jordaan.</div></div></div>
+              <div class="tl-item"><div class="tl-time">15h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Heineken Experience ou Passeio nos Canais 🍺⛵</div><div class="tl-sub">Tour pela fábrica histórica ou passeio de barco — vamos beber em qualquer um dos dois!</div></div></div>
+              <div class="tl-item"><div class="tl-time">18h</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Centro + Dam + Jantar LumiAir + Red Light 🌙</div><div class="tl-sub">Praça Dam, jantar animado e exploração noturna do Red Light District.</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="agenda-panel" id="ap-d29">
+          <div class="agenda-card">
+            <div class="agenda-header"><div><div class="agenda-date-badge">29/4</div><div class="agenda-weekday">Quarta-feira · último dia ✈️</div></div></div>
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-time">9h45</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Museu Van Gogh 🎨</div><div class="tl-sub">A maior coleção de Van Gogh do mundo!</div></div></div>
+              <div class="tl-item"><div class="tl-time">12h30</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Sair pro aeroporto ✈️</div><div class="tl-sub">Schiphol: não precisamos chegar cedo, pois vamos no jatinho do Fafá! 😎</div></div></div>
+              <div class="tl-item"><div class="tl-time">13h30</div><div class="tl-dot-wrap"><div class="tl-dot"></div></div><div class="tl-body"><div class="tl-title">Vôo para Barcelona 🛫</div><div class="tl-sub">Tchau, Amsterdã! Oi, Barcelona! Agora vamos tomar todas no avião 🍺✈️</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="atracoes-section">
+        <div class="sec-label">🌷 atrações e dicas</div>
+        <div class="atracoes-filter">
+          <button class="af-chip active" onclick="filterAt(this,'todos')">Todas</button>
+          <button class="af-chip" onclick="filterAt(this,'museus')">Museus</button>
+          <button class="af-chip" onclick="filterAt(this,'natureza')">Natureza</button>
+          <button class="af-chip" onclick="filterAt(this,'passeios')">Passeios</button>
+          <button class="af-chip" onclick="filterAt(this,'gastronomia')">Gastronomia</button>
+        </div>
+        <div class="atracoes-grid" id="at-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-chat">
+    <div class="chat-wrap">
+      <div class="jheader">
+        <div class="jheader-top">
+          <div class="jcard">
+            <div class="jface-wrap">
+              <div class="jname-badge">Jurema</div>
+              <svg width="88" height="106" viewBox="0 0 90 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="90" height="108" fill="#3d2020"/>
+                <ellipse cx="45" cy="118" rx="34" ry="28" fill="#c97a5a"/>
+                <ellipse cx="45" cy="60" rx="21" ry="25" fill="#f0b990"/>
+                <path d="M25 52 Q20 30 30 20 Q38 10 45 10 Q52 10 60 20 Q70 30 65 52 Q58 44 45 43 Q32 44 25 52Z" fill="#4a2510"/>
+                <path d="M18 55 Q15 45 22 38 Q25 50 25 52Z" fill="#4a2510"/>
+                <path d="M72 55 Q75 45 68 38 Q65 50 65 52Z" fill="#4a2510"/>
+                <ellipse cx="38" cy="60" rx="4" ry="4.5" fill="#fff"/>
+                <ellipse cx="52" cy="60" rx="4" ry="4.5" fill="#fff"/>
+                <ellipse cx="38.5" cy="61" rx="2.8" ry="3" fill="#3d1f0f"/>
+                <ellipse cx="52.5" cy="61" rx="2.8" ry="3" fill="#3d1f0f"/>
+                <ellipse cx="39" cy="61" rx="1.2" ry="1.3" fill="#1a0a05"/>
+                <ellipse cx="53" cy="61" rx="1.2" ry="1.3" fill="#1a0a05"/>
+                <ellipse cx="39.5" cy="60.5" rx="0.6" ry="0.6" fill="white"/>
+                <ellipse cx="53.5" cy="60.5" rx="0.6" ry="0.6" fill="white"/>
+                <path d="M34 56.5 Q38 55 42 56.5" stroke="#3d1f0f" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <path d="M48 56.5 Q52 55 56 56.5" stroke="#3d1f0f" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="45" cy="69" rx="3" ry="2" fill="#d4896a"/>
+                <path d="M38 75 Q45 81 52 75" fill="#e85d7a" opacity="0.85"/>
+                <path d="M38 75 Q45 78 52 75 Q50 77 45 77.5 Q40 77 38 75Z" fill="#c94060"/>
+                <ellipse cx="36" cy="66" rx="4" ry="2.5" fill="#e8a882" opacity="0.6"/>
+                <ellipse cx="54" cy="66" rx="4" ry="2.5" fill="#e8a882" opacity="0.6"/>
+                <path d="M15 90 Q20 80 30 78 Q38 76 45 76 Q52 76 60 78 Q70 80 75 90 Q78 98 79 108 L11 108 Q12 98 15 90Z" fill="#c96b6b"/>
+              </svg>
+            </div>
+            <div class="jinfo">
+              <div class="jinfo-label">✦ sua guia pessoal</div>
+              <div class="jtitle">Oi gata,<br><em>sou a Jurema!</em></div>
+              <div class="jdesc">Especialista em Amsterdam 🌷<br>Pode perguntar tudo!</div>
+              <div class="jonline-row"><div class="jonline-dot"></div><div class="jonline-txt">Online agora · respondendo rápido!</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="jurema-fun-strip">
+          <div class="jfun-pill" onclick="sendSugText('Me conta tudo sobre o King Day! 👑')">👑 King's Day</div>
+          <div class="jfun-pill" onclick="sendSugText('Melhores bares pra tomar cerveja em Amsterdam 🍺')">🍺 Bares</div>
+          <div class="jfun-pill" onclick="sendSugText('Como chegar no Keukenhof? 🌷')">🌷 Keukenhof</div>
+          <div class="jfun-pill" onclick="sendSugText('Horário do trem pra Schiphol 🚆')">🚆 Aeroporto</div>
+          <div class="jfun-pill" onclick="sendSugText('Dicas pro passeio de barco no canal ⛵')">⛵ Canal</div>
+        </div>
+      </div>
+      <div class="suggestions">
+        <button class="sg-chip" onclick="sendSug(this)">Visto pra Holanda? 🇳🇱</button>
+        <button class="sg-chip" onclick="sendSug(this)">Reserve Anne Frank 🏡</button>
+        <button class="sg-chip" onclick="sendSug(this)">O que vestir em abril?</button>
+        <button class="sg-chip" onclick="sendSug(this)">Mercado de queijos 🧀</button>
+        <button class="sg-chip" onclick="sendSug(this)">Moinhos de vento 🌬</button>
+      </div>
+      <div class="messages" id="messages">
+        <div class="msg assistant">
+          <div class="mwa">
+            <svg width="28" height="28" viewBox="0 0 40 40" style="border-radius:50%;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#3d2020"/><ellipse cx="20" cy="46" rx="16" ry="12" fill="#c97a5a"/><ellipse cx="20" cy="26" rx="11" ry="13" fill="#f0b990"/><path d="M9 22 Q8 10 12 6 Q15 2 20 2 Q25 2 28 6 Q32 10 31 22 Q27 17 20 16 Q13 17 9 22Z" fill="#5a2e14"/><ellipse cx="15.5" cy="27" rx="2.8" ry="3" fill="#fff"/><ellipse cx="24.5" cy="27" rx="2.8" ry="3" fill="#fff"/><ellipse cx="15.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/><ellipse cx="24.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/><ellipse cx="16.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/><ellipse cx="25.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/><ellipse cx="20" cy="32" rx="2" ry="1.4" fill="#d4896a"/><path d="M16.5 36 Q20 39.5 23.5 36" fill="#e85d7a" opacity="0.9"/><path d="M16.5 36 Q20 38.5 23.5 36 Q22 37.5 20 38 Q18 37.5 16.5 36Z" fill="#c04060"/><ellipse cx="14" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/><ellipse cx="26" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/></svg>
+            <div>
+              <div class="mbubble">Oi gata! 🟠 Sou a Jurema e já sei da viagem — Amigas em Amsterdam 2026, de 25 a 29 de abril, com King's Day no meio! 🎉 Pode mandar as perguntas que tô aqui na maior animação 🌷🍺</div>
+              <div class="mtime">agora</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cinput-area">
+        <textarea class="cinput" id="chat-input" placeholder="Fala com a Jurema..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="csend" id="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <button class="jurema-float" onclick="switchTab('chat', document.querySelector('.tab-jurema')); window.scrollTo(0,0);">
+    <div class="jf-face">
+      <svg width="36" height="36" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="40" fill="#3d2020"/>
+        <ellipse cx="20" cy="46" rx="16" ry="12" fill="#c97a5a"/>
+        <ellipse cx="20" cy="26" rx="11" ry="13" fill="#f0b990"/>
+        <path d="M9 22 Q8 10 12 6 Q15 2 20 2 Q25 2 28 6 Q32 10 31 22 Q27 17 20 16 Q13 17 9 22Z" fill="#5a2e14"/>
+        <ellipse cx="15.5" cy="27" rx="2.8" ry="3" fill="#fff"/>
+        <ellipse cx="24.5" cy="27" rx="2.8" ry="3" fill="#fff"/>
+        <ellipse cx="15.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/>
+        <ellipse cx="24.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/>
+        <ellipse cx="16.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/>
+        <ellipse cx="25.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/>
+        <ellipse cx="16.6" cy="26.6" rx="0.45" ry="0.45" fill="white"/>
+        <ellipse cx="25.6" cy="26.6" rx="0.45" ry="0.45" fill="white"/>
+        <path d="M13 24 Q15.5 23 18 24" stroke="#3d1f0f" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        <path d="M22 24 Q24.5 23 27 24" stroke="#3d1f0f" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+        <ellipse cx="20" cy="32" rx="2" ry="1.4" fill="#d4896a"/>
+        <path d="M16.5 36 Q20 39.5 23.5 36" fill="#e85d7a" opacity="0.9"/>
+        <path d="M16.5 36 Q20 38.5 23.5 36 Q22 37.5 20 38 Q18 37.5 16.5 36Z" fill="#c04060"/>
+        <ellipse cx="14" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/>
+        <ellipse cx="26" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/>
+      </svg>
+    </div>
+    <div class="jf-label">
+      <span class="jf-name">Jurema</span>
+      <div class="jf-sub"><div class="jf-dot"></div><span>online</span></div>
+    </div>
+  </button>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let chatHistory=[], isTyping=false;
+  const MINI=`<svg width="28" height="28" viewBox="0 0 40 40" style="border-radius:50%;flex-shrink:0;" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" fill="#3d2020"/><ellipse cx="20" cy="46" rx="16" ry="12" fill="#c97a5a"/><ellipse cx="20" cy="26" rx="11" ry="13" fill="#f0b990"/><path d="M9 22 Q8 10 12 6 Q15 2 20 2 Q25 2 28 6 Q32 10 31 22 Q27 17 20 16 Q13 17 9 22Z" fill="#5a2e14"/><ellipse cx="15.5" cy="27" rx="2.8" ry="3" fill="#fff"/><ellipse cx="24.5" cy="27" rx="2.8" ry="3" fill="#fff"/><ellipse cx="15.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/><ellipse cx="24.8" cy="27.5" rx="2" ry="2.2" fill="#3d1f0f"/><ellipse cx="16.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/><ellipse cx="25.2" cy="27" rx="0.9" ry="0.9" fill="#1a0a05"/><ellipse cx="20" cy="32" rx="2" ry="1.4" fill="#d4896a"/><path d="M16.5 36 Q20 39.5 23.5 36" fill="#e85d7a" opacity="0.9"/><path d="M16.5 36 Q20 38.5 23.5 36 Q22 37.5 20 38 Q18 37.5 16.5 36Z" fill="#c04060"/><ellipse cx="14" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/><ellipse cx="26" cy="30" rx="3" ry="1.8" fill="#e8a882" opacity="0.5"/></svg>`;
+
+  const ATRACOES=[
+    {nome:'Keukenhof',cat:'natureza',emoji:'🌷',bg:'#fdf0f0',preco:'€20',nota:'4.9',badge:'Imperdível',badgebg:'#c96b6b',dica:'7 milhões de tulipas a 30 min de Amsterdã'},
+    {nome:'Vondelpark',cat:'natureza',emoji:'🌳',bg:'#f0fdf4',preco:'Grátis',nota:'4.8',badge:null,dica:'O parque mais famoso de Amsterdã, ótimo para piquenique'},
+    {nome:'Moco Museum',cat:'museus',emoji:'🎨',bg:'#f7f0fd',preco:'€22',nota:'4.7',badge:null,dica:'Arte contemporânea com Banksy e Warhol'},
+    {nome:'Rijksmuseum',cat:'museus',emoji:'🏛',bg:'#f0f4fd',preco:'€22.50',nota:'4.8',badge:null,dica:'Arte holandesa do século XVII — Rembrandt e Vermeer'},
+    {nome:'Van Gogh',cat:'museus',emoji:'🖼',bg:'#fefae0',preco:'€22',nota:'4.7',badge:'Reserve',badgebg:'#c07020',dica:'A maior coleção de Van Gogh do mundo'},
+    {nome:'Anne Frank',cat:'museus',emoji:'🏡',bg:'#f0eafa',preco:'€16',nota:'4.6',badge:'Reserve',badgebg:'#c07020',dica:'A história mais emocionante de Amsterdã — já temos ingresso!'},
+    {nome:'Heineken',cat:'gastronomia',emoji:'🍺',bg:'#f0fdf4',preco:'€23',nota:'4.5',badge:null,dica:'Tour completo pela fábrica histórica da Heineken'},
+    {nome:'Passeio canal',cat:'passeios',emoji:'⛵',bg:'#e8f7ff',preco:'€18',nota:'4.8',badge:'Favorito',badgebg:'#c96b6b',dica:'1 hora pelos canais históricos — vista incrível ao entardecer'},
+    {nome:'Bicicleta',cat:'passeios',emoji:'🚲',bg:'#fdf5e0',preco:'€12',nota:'4.9',badge:null,dica:'A experiência mais amsterdamesa que existe!'},
+    {nome:"King's Day",cat:'passeios',emoji:'🟠',bg:'#fff4eb',preco:'Grátis',nota:'5.0',badge:'27 abr',badgebg:'#e07b2a',dica:'A maior festa da Holanda — vista laranja obrigatório!'},
+    {nome:'Show/Concerto',cat:'passeios',emoji:'🎵',bg:'#f0eafa',preco:'Varia',nota:'4.7',badge:null,dica:'Concertgebouw ou shows no Paradiso — agenda imperdível'},
+    {nome:'Moinhos',cat:'natureza',emoji:'🌬',bg:'#e8f7ff',preco:'€5–20',nota:'4.7',badge:null,dica:'Zaanse Schans a 20 min de trem — os moinhos mais famosos'},
+    {nome:'Mercado queijos',cat:'gastronomia',emoji:'🧀',bg:'#fefae0',preco:'Grátis',nota:'4.7',badge:null,dica:'Queijos, flores, poffertjes e stroopwafel no Albert Cuyp'},
+    {nome:'Red Light District',cat:'passeios',emoji:'🌙',bg:'#fdf0f0',preco:'Grátis',nota:'4.4',dica:'Exploração noturna imperdível — vá em grupo!',badge:'Noturno',badgebg:'#9e4a4a'},
+  ];
+
+  function renderAt(filter){
+    const list=filter==='todos'?ATRACOES:ATRACOES.filter(a=>a.cat===filter);
+    document.getElementById('at-grid').innerHTML=list.map(a=>`
+      <div class="at-card" onclick="sendToJurema('${a.nome}', '${a.dica||a.nome}', '${a.preco}')">
+        <div class="at-img" style="background:${a.bg}">
+          <span style="font-size:20px">${a.emoji}</span>
+          ${a.badge?`<div class="at-badge" style="background:${a.badgebg||'#c96b6b'}">${a.badge}</div>`:''}
+        </div>
+        <div class="at-body">
+          <div class="at-name">${a.nome}</div>
+          <div class="at-row"><span class="at-preco">${a.preco}</span><span class="at-nota">★${a.nota}</span></div>
+        </div>
+      </div>`).join('');
+  }
+
+  function filterAt(btn,cat){
+    document.querySelectorAll('.af-chip').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');renderAt(cat);
+  }
+  renderAt('todos');
+
+  function showDay(id,btn){
+    document.querySelectorAll('.agenda-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.adt').forEach(b=>b.classList.remove('active'));
+    document.getElementById('ap-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function switchTab(tab,btn){
+    document.querySelectorAll('.tab-main,.tab-jurema').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+tab).classList.add('active');
+  }
+
+  function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+  function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+  function sendSug(btn){sendSugText(btn.textContent.replace(/[\u{1F300}-\u{1FFFF}]/gu,'').trim());}
+  function sendSugText(txt){document.getElementById('chat-input').value=txt;sendMessage();}
+  function getTime(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+
+  function appendMsg(role,text){
+    const msgs=document.getElementById('messages');
+    const div=document.createElement('div');div.className=`msg ${role}`;
+    if(role==='assistant'){
+      div.innerHTML=`<div class="mwa">${MINI}<div><div class="mbubble">${text.replace(/\n/g,'<br>')}</div><div class="mtime">${getTime()}</div></div></div>`;
+    }else{
+      div.innerHTML=`<div class="mbubble">${text.replace(/\n/g,'<br>')}</div><div class="mtime">${getTime()}</div>`;
+    }
+    msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  function showTyping(){
+    const msgs=document.getElementById('messages');
+    const div=document.createElement('div');div.className='msg assistant';div.id='typing-indicator';
+    div.innerHTML=`<div class="mwa">${MINI}<div class="typing-ind"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div>`;
+    msgs.appendChild(div);msgs.scrollTop=msgs.scrollHeight;
+  }
+  function removeTyping(){const t=document.getElementById('typing-indicator');if(t)t.remove();}
+
+  async function sendMessage(){
+    if(isTyping)return;
+    const input=document.getElementById('chat-input');
+    const text=input.value.trim();if(!text)return;
+    input.value='';input.style.height='auto';
+    appendMsg('user',text);
+    chatHistory.push({role:'user',content:text});
+    isTyping=true;document.getElementById('send-btn').disabled=true;showTyping();
+    try{
+      const r=await fetch('/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',max_tokens:1000,
+          system:`Você é a Jurema, guia de Amsterdam super animada e divertida! Fala em português do Brasil, é amiga do grupo, usa gírias leves e emojis com personalidade.
+
+CONTEXTO: Grupo "Amigas em Amsterdam 2026". A anfitriã tem uma casa típica de Amsterdam (escadas íngremes, vista pro canal!). Viagem de jatinho do marido Fafá.
+
+AGENDA:
+- 25/4: Chegada, Jordaan, chopp, jantar em casa
+- 26/4: Keukenhof OU Vondelpark+Moco, almoço, Heineken/canal, wine no terraço
+- 27/4: King's Day — festa nacional, cidade toda de laranja!
+- 28/4: Ressaca, Anne Frank (11h), almoço, Heineken/canal, Centro+Dam+LumiAir+Red Light
+- 29/4: Van Gogh (9h45), aeroporto (12h30), vôo BCN (13h30) no jatinho
+
+Temperatura real de abril 2026: ~11°C, leve casaco e guarda-chuva. King's Day: vista laranja obrigatório! Anne Frank e Van Gogh precisam de reserva antecipada.
+
+Seja DIVERTIDA, animada, use emojis, faça piadas leves. Dê dicas práticas e diretas.`,
+          messages:chatHistory
+        })
+      });
+      const data=await r.json();removeTyping();
+      const reply=data.content?.[0]?.text||'Ops! Tenta de novo bb 🌷';
+      chatHistory.push({role:'assistant',content:reply});
+      appendMsg('assistant',reply);
+    }catch(e){removeTyping();appendMsg('assistant','Errinho técnico! Verifica a conexão e tenta de novo 🟠');}
+    isTyping=false;document.getElementById('send-btn').disabled=false;
+  }
+
+  function sendToJurema(nome, dica, preco) {
+    // Switch to Jurema tab
+    document.querySelectorAll('.tab-main,.tab-jurema').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.querySelector('.tab-jurema').classList.add('active');
+    document.getElementById('panel-chat').classList.add('active');
+    window.scrollTo(0,0);
+    // Pre-fill message
+    const input = document.getElementById('chat-input');
+    input.value = 'Me conta mais sobre ' + nome + '! ' + (dica ? dica + ' — ' : '') + 'Vale a visita?';
+    // Auto-send after short delay
+    setTimeout(() => sendMessage(), 300);
+  }
+
+  function showToast(msg){
+    const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),3000);
+  }
+</script>
